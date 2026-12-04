@@ -8,12 +8,12 @@ const PORT = 3000;
 // Подключаем встроенный middlewear, который парсит json
 app.use(express.json());
 
-app.use('/', (req, res, next) => {
+app.use((req, res, next) => {
     console.log(`${new Date().toISOString()} ${req.method} ${req.url}`);
     next();
 });
 
-app.use('/', (req, res, next) => {
+app.use((req, res, next) => {
     res.set('X-Request-Time', new Date().toISOString());
     next();
 });
@@ -21,7 +21,7 @@ app.use('/', (req, res, next) => {
 app.use('/todos', todosRouter);
 app.use('/users', usersRouter);
 
-app.get('/', (req, res) => {
+app.get((req, res) => {
     res.send('Привет, это мой первый сервер на express');
 });
 
