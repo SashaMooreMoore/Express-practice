@@ -26,6 +26,12 @@ app.get((req, res) => {
 });
 
 
+app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).json({ msg: "Внутренняя ошибка сервера" });
+});
+
+
 app.listen(PORT, () => {
     console.log(`Сервер запущен: http://localhost:${PORT}`);
 });
