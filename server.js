@@ -1,6 +1,10 @@
 import express from 'express';
 import todosRouter from './routes/todos.js';
 import usersRouter from './routes/users.js';
+import { logger } from './middleware/logger.js';
+import { requestTime } from './middleware/requestTime.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { notFound } from './middleware/notFound.js';
 
 const app = express();
 const PORT = 3000;
@@ -8,28 +12,33 @@ const PORT = 3000;
 // Подключаем встроенный middlewear, который парсит json
 app.use(express.json());
 
-app.use((req, res, next) => {
-    console.log(`${new Date().toISOString()} ${req.method} ${req.url}`);
-    next();
-});
+app.use(logger);
 
-app.use((req, res, next) => {
-    res.set('X-Request-Time', new Date().toISOString());
-    next();
-});
+app.use(requestTime);
 
 app.use('/todos', todosRouter);
 app.use('/users', usersRouter);
 
-app.get((req, res) => {
+
+app.get('/', (req, res) => {
     res.send('Привет, это мой первый сервер на express');
 });
 
-
-app.use((err, req, res, next) => {
-    console.error(err);
-    res.status(500).json({ msg: "Внутренняя ошибка сервера" });
+app.get('/forbidden', (req, res, next) => {
+    const err = new Error('Доступ запрещён');
+    err.status = 403;
+    next(err);
 });
+
+app.get('/boom', (req, res, next) => {
+    const err = new Error('Тестовая ошибка');
+    err.status = 500;
+    next(err);
+});
+
+app.use(notFound);
+
+app.use(errorHandler);
 
 
 app.listen(PORT, () => {
