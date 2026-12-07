@@ -1,32 +1,72 @@
 ### Список задач
 GET http://localhost:3000/todos
 
-
 ### Создать задачу
 POST http://localhost:3000/todos
 Content-Type: application/json
 
 {
-    "title": "title",
-    "done": false
+  "title": "Купить хлеб",
+  "done": false
 }
-
 
 ### Получить задачу по id
 GET http://localhost:3000/todos/1
 
-
-### Изменить задачу
+### Изменить задачу (только done)
 PATCH http://localhost:3000/todos/1
 Content-Type: application/json
 
 {
-    "title": "title",
-    "done": true
+  "done": true
 }
 
+### Изменить задачу (только title — done не должен сброситься)
+PATCH http://localhost:3000/todos/1
+Content-Type: application/json
+
+{
+  "title": "Купить молоко"
+}
 
 ### Удалить задачу
 DELETE http://localhost:3000/todos/1
 
+### Удалить несуществующую (404)
+DELETE http://localhost:3000/todos/999
 
+### Валидация: POST без title (400)
+POST http://localhost:3000/todos
+Content-Type: application/json
+
+{
+  "done": true
+}
+
+### Валидация: POST title числом (400)
+POST http://localhost:3000/todos
+Content-Type: application/json
+
+{
+  "title": 123
+}
+
+### Валидация: PATCH done строкой (400)
+PATCH http://localhost:3000/todos/1
+Content-Type: application/json
+
+{
+  "done": "yes"
+}
+
+### Пользователи (заглушка)
+GET http://localhost:3000/users
+
+### Тест 500
+GET http://localhost:3000/boom
+
+### Тест 403
+GET http://localhost:3000/forbidden
+
+### Тест 404
+GET http://localhost:3000/nonexistent
