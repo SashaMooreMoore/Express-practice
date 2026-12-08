@@ -46,7 +46,7 @@ router.post('/', (req, res) => {
     const result = db.prepare('INSERT INTO todos (title, done) VALUES(?, ?)').run(title, 0);
     const row = db.prepare('SELECT * FROM todos WHERE id = ?').get(result.lastInsertRowid);
 
-    res.status(201).json(row);
+    res.status(201).json(rowToTodo(row));
 });
 
 router.patch('/:id', (req, res) => {
@@ -57,33 +57,56 @@ router.patch('/:id', (req, res) => {
 
     const id = Number(req.params.id);
     const { title, done }  = req.body;
-    const task = todos.find(t => t.id === id);
-        if(!task) {
+    
+    const existing = db.prepare('SELECT * FROM todos WHERE id = ?').get(id);
+        if(!existing) {
             return res.status(404).json({ error: "Задача не найдена" });
     }
-    if(title !== undefined)task.title = title;
-    if(done !== undefined)task.done = done;
-    
-    res.json(task);
+
+    const fields = [];
+    const values = [];
+    if(title !== undefined){
+        fields.push('title = ?');
+        values.push(title);
+    }
+
+    if(done !== undefined){
+        fields.push('done = ?');
+        values.push(done ? 1 : 0);
+    }
+
+    if(fields.length === 0){
+        return res.json(rowToTodo(existing));
+    }
+
+    // Update
+    values.push(id);
+    db.prepare(`UPDATE todos SET ${fields.join(', ')} WHERE id = ?`).run(...values);
+
+    // Читаем обновленную строку и возвращаем
+    const updated = db.prepare('SELECT * FROM todos WHERE id = ?').get(id);
+    res.json(rowToTodo(updated));
 });
 
 router.delete('/:id', (req, res) => {
     const id = Number(req.params.id);
-    const index = todos.findIndex(t => t.id === id);
-    if(index === -1) {
+    
+    const existing = db.prepare('SELECT * FROM todos WHERE id = ?').get(id);
+    if(!existing) {
             return res.status(404).json({ error: "Задача не найдена" });
         }
-    todos.splice(index, 1);
+    
+    db.prepare('DELETE FROM todos WHERE id = ?').run(id);
     res.status(204).end();
 });
 
 router.get('/:id', (req, res) => {
     const id = Number(req.params.id);
-    const task = todos.find(t => t.id === id);
-    if (!task) {
+    const row = db.prepare('SELECT * FROM todos WHERE id = ?').get(id);
+    if (!row) {
         return res.status(404).json({ error: "Задача не найдена" });
     }
-    res.json(task);
+    res.json(rowToTodo(row));
 });
 
 
