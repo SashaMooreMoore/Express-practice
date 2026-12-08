@@ -6,8 +6,7 @@ POST http://localhost:3000/todos
 Content-Type: application/json
 
 {
-  "title": "Купить хлеб",
-  "done": false
+  "title": "Купить хлеб"
 }
 
 ### Получить задачу по id

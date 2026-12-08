@@ -1,9 +1,17 @@
 import { Router } from 'express';
+import db from '../db.js';
 
 const router = Router();
 
-const todos = [];
-let nextId = 1;
+// БД → API (0/1 → false/true)
+function rowToTodo(row) {
+    return {id: row.id, title: row.title, done: row.done === 1};
+}
+
+// API → БД (false/true → 0/1)
+function todoToRow(todo) {
+    return {title: todo.title, done: todo.done ? 1 : 0};
+}
 
 function validateTodo(body, {partial = false} = {}){
     const errors = [];
@@ -23,7 +31,8 @@ function validateTodo(body, {partial = false} = {}){
 
 
 router.get('/', (req, res) => {
-    res.json(todos);
+    const rows = db.prepare('SELECT * FROM todos').all();
+    res.json(rows.map(rowToTodo));
 });
 
 router.post('/', (req, res) => {
@@ -33,14 +42,11 @@ router.post('/', (req, res) => {
     }
 
     const { title } = req.body;
-    const task = {
-        id: nextId++,
-        title: title,
-        done: false
-    }
 
-    todos.push(task);
-    res.status(201).json(task);
+    const result = db.prepare('INSERT INTO todos (title, done) VALUES(?, ?)').run(title, 0);
+    const row = db.prepare('SELECT * FROM todos WHERE id = ?').get(result.lastInsertRowid);
+
+    res.status(201).json(row);
 });
 
 router.patch('/:id', (req, res) => {
