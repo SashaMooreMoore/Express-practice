@@ -7,10 +7,11 @@ function validateUser(body, { partial= false } = {}){
     const errors = [];
     const { name, email } = body;
 
-    if(!name || !email){
-        errors.push('Не заполненны обязательные поля');
+    if(partial === false){
+        if(!name || !email){
+        errors.push('Не заполнены обязательные поля');
+        }
     }
-
     if(name !== undefined && typeof name !== 'string'){
         errors.push('Поле name должно быть строкой');
     }
@@ -19,8 +20,12 @@ function validateUser(body, { partial= false } = {}){
         errors.push('email должен быть строкой');
     }
 
-    if(email && ![...email].includes('@')){
+    if(email && email !== '' && !email.includes('@')){
         errors.push('email должен содержать символ - @');
+    }
+
+    if(email === ''){
+        errors.push('email не может быть пустым');
     }
 
     return errors;
@@ -32,10 +37,10 @@ router.get('/', (req, res) => {
 });
 
 router.get('/:id', (req, res) => {
-    const id = req.params.id;
+    const id = Number(req.params.id);
     const row = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     if(!row){
-        return res.status(404).json({ error: 'Пользователь не найдет' });
+        return res.status(404).json({ error: 'Пользователь не найден' });
     }
 
     res.json(row);
@@ -48,14 +53,24 @@ router.post('/', (req, res) => {
     }
 
     const { name, email } = req.body;
-    const result = db.prepare('INSERT INTO users (name, email) VALUES(?, ?)').run(name, email);
+    let result;
+
+    try {
+        result = db.prepare('INSERT INTO users (name, email) VALUES(?, ?)').run(name, email);
+    } catch(err) {
+        if(err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+            return res.status(400).json({ error: 'email уже существует' });
+        }
+        throw err;
+    }
+
     const rows = db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
     
     res.status(201).json(rows);
 });
 
 router.delete('/:id', (req, res) => {
-    const id = req.params.id;
+    const id = Number(req.params.id);
     const existing = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     if(!existing){
         return res.status(404).json({ error: 'Пользователь не найден' });
@@ -66,11 +81,49 @@ router.delete('/:id', (req, res) => {
 });
 
 router.patch('/:id', (req, res) => {
-    const id = req.params.id;
+    const id = Number(req.params.id);
     const existing = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     if(!existing){
         return res.status(404).json({ error: 'Пользователь не найден' });
     }
+
+    const errors = validateUser(req.body, { partial: true });
+    if(errors.length > 0){
+        return res.status(400).json({ errors });
+    }
+
+    const fields = [];
+    const values = [];
+    const { name, email } = req.body;
+
+    if(name !== undefined){
+        fields.push('name = ?');
+        values.push(name);
+    }
+
+    if(email !== undefined){
+        fields.push('email = ?');
+        values.push(email);
+    }
+
+    if(fields.length === 0){
+        return res.json(existing);
+    }
+
+    // Update
+    values.push(id);
+    try {
+        db.prepare(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`).run(...values);
+    }catch (err) {
+        if(err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+            return res.status(400).json({ error: 'email уже существует' });
+        }
+        throw err;
+    }
+
+    const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    res.json(updated);
+
 })
 
 
