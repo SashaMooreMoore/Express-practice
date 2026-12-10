@@ -5,9 +5,14 @@ import { logger } from './middleware/logger.js';
 import { requestTime } from './middleware/requestTime.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
+import cors from 'cors';
+
 
 const app = express();
 const PORT = 3000;
+
+app.use(cors());
+app.use(express.static('public'));
 
 // Подключаем встроенный middlewear, который парсит json
 app.use(express.json());
@@ -20,7 +25,7 @@ app.use('/todos', todosRouter);
 app.use('/users', usersRouter);
 
 
-app.get('/', (req, res) => {
+app.get('/hello', (req, res) => {
     res.send('Привет, это мой первый сервер на express');
 });
 
