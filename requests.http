@@ -30,7 +30,7 @@ Content-Type: application/json
 }
 
 ### Удалить задачу
-DELETE http://localhost:3000/todos/3
+DELETE http://localhost:3000/todos/33
 
 ### Удалить несуществующую (404)
 DELETE http://localhost:3000/todos/999
