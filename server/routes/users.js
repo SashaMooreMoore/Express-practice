@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import db from '../db.js';
+import { rowToTodo } from './todos.js';
 
 const router = Router();
 
@@ -36,6 +37,17 @@ router.get('/', (req, res) => {
     res.json(rows);
 });
 
+router.get('/:id/todos', (req, res) => {
+    const userId = Number(req.params.id);
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+    if(!user){
+        return res.status(404).json({ error: "Пользователь с таким id не найден" });
+    }
+
+    const rows = db.prepare('SELECT * FROM todos WHERE user_id = ?').all(userId);
+    res.json(rows.map(rowToTodo));
+});
+
 router.get('/:id', (req, res) => {
     const id = Number(req.params.id);
     const row = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
@@ -44,7 +56,8 @@ router.get('/:id', (req, res) => {
     }
 
     res.json(row);
-})
+});
+
 
 router.post('/', (req, res) => {
     const errors = validateUser(req.body);

@@ -5,12 +5,7 @@ const router = Router();
 
 // БД → API (0/1 → false/true)
 function rowToTodo(row) {
-    return {id: row.id, title: row.title, done: row.done === 1};
-}
-
-// API → БД (false/true → 0/1)
-function todoToRow(todo) {
-    return {title: todo.title, done: todo.done ? 1 : 0};
+    return {id: row.id, title: row.title, done: row.done === 1, user_id: row.user_id};
 }
 
 function validateTodo(body, {partial = false} = {}){
@@ -19,12 +14,19 @@ function validateTodo(body, {partial = false} = {}){
         errors.push('title обязателен');
     }
 
+    if(!partial && body.user_id === undefined){
+        errors.push('user_id обязателен');
+    }
+
     if(body.title !== undefined && typeof body.title !== 'string'){
         errors.push('title должен быть строкой');
     }
 
     if(body.done !== undefined && typeof body.done !== 'boolean'){
         errors.push('done должен быть boolean');
+    }
+    if(body.user_id !== undefined && typeof body.user_id !== 'number'){
+        errors.push('user_id должен быть числом');
     }
     return errors;
 }
@@ -41,9 +43,17 @@ router.post('/', (req, res) => {
         return res.status(400).json({ errors });
     }
 
-    const { title } = req.body;
+    const { title, user_id } = req.body;
 
-    const result = db.prepare('INSERT INTO todos (title, done) VALUES(?, ?)').run(title, 0);
+    let result;
+    try{
+        result = db.prepare('INSERT INTO todos (title, done, user_id) VALUES(?, ?, ?)').run(title, 0, user_id);
+    } catch(err){   
+        if(err.code === 'SQLITE_CONSTRAINT_FOREIGNKEY'){
+            return res.status(400).json({ error: 'Пользователь с таким user_id не существует' })
+        }
+        throw err;
+    }
     const row = db.prepare('SELECT * FROM todos WHERE id = ?').get(result.lastInsertRowid);
 
     res.status(201).json(rowToTodo(row));
@@ -111,3 +121,4 @@ router.get('/:id', (req, res) => {
 
 
 export default router;
+export { rowToTodo };

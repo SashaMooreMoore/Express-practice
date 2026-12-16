@@ -1,14 +1,60 @@
 ### Список задач
 GET http://localhost:3000/todos
 
+
+### Создать пользователя
+POST http://localhost:3000/users
+Content-Type: application/json
+
+{ "name": "Вася",
+  "email": "vasya@mail.ru" 
+}
+
+### Создать пользователя
+POST http://localhost:3000/users
+Content-Type: application/json
+
+{ "name": "Петя", "email": "petya@mail.ru" }
+
 ### Создать задачу
 POST http://localhost:3000/todos
 Content-Type: application/json
 
 {
-  "title": "Покормить кота",
-  "done": true
+  "title": "Покакать",
+  "user_id": 2
 }
+
+
+### Создать задачу без user_id
+POST http://localhost:3000/todos
+Content-Type: application/json
+
+{
+  "title": "Покормить кота"
+}
+
+
+### Создать задачу с неверным user_id
+POST http://localhost:3000/todos
+Content-Type: application/json
+
+{
+  "title": "Покормить кота",
+  "user_id": 999
+}
+
+
+### Получить задачи Васи
+GET http://localhost:3000/users/1/todos
+
+
+### Удаляется пользователь и каскадно его задачи
+DELETE http://localhost:3000/users/1
+
+
+
+
 
 ### Получить задачу по id
 GET http://localhost:3000/todos/4
