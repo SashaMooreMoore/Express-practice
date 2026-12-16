@@ -17,7 +17,7 @@ const error = ref(null);
 
 async function loadTodos() {
   try {
-    const res = await fetch('http://localhost:3000/todos');
+    const res = await fetch('/todos');
     if (!res.ok) throw new Error('Не удалось загрузить задачи');
     todos.value = await res.json();
   } catch (err) {
@@ -30,7 +30,7 @@ async function loadTodos() {
 }
 
 async function addTodo(title) {
-  const res = await fetch('http://localhost:3000/todos', {
+  const res = await fetch('/todos', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ title }),
@@ -50,7 +50,7 @@ async function addTodo(title) {
 async function toggleTodo(todo) {
   const newDone = !todo.done;
 
-  const res = await fetch(`http://localhost:3000/todos/${todo.id}`, {
+  const res = await fetch(`/todos/${todo.id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ done: newDone }),
@@ -67,7 +67,7 @@ async function toggleTodo(todo) {
 }
 
 async function deleteTodo(id) {
-  const res = await fetch(`http://localhost:3000/todos/${id}`, {
+  const res = await fetch(`/todos/${id}`, {
     method: 'DELETE',
   });
 
