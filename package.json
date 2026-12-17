@@ -1,0 +1,10 @@
+{
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "eslint-config-htmlacademy": "^11.0.0"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  }
+}
