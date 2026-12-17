@@ -25,7 +25,7 @@ function validateTodo(body, {partial = false} = {}){
     if(body.done !== undefined && typeof body.done !== 'boolean'){
         errors.push('done должен быть boolean');
     }
-    if(body.user_id !== undefined && typeof body.user_id !== 'number'){
+    if(!partial && body.user_id !== undefined && typeof body.user_id !== 'number'){
         errors.push('user_id должен быть числом');
     }
     return errors;
@@ -66,11 +66,15 @@ router.patch('/:id', (req, res) => {
     }
 
     const id = Number(req.params.id);
-    const { title, done }  = req.body;
+    const { title, done, user_id }  = req.body;
     
     const existing = db.prepare('SELECT * FROM todos WHERE id = ?').get(id);
         if(!existing) {
             return res.status(404).json({ error: "Задача не найдена" });
+    }
+
+    if(user_id !== undefined){
+        return res.status(400).json({ error: "user_id менять нельзя" });
     }
 
     const fields = [];
