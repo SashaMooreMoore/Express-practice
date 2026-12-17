@@ -21,8 +21,8 @@ POST http://localhost:3000/todos
 Content-Type: application/json
 
 {
-  "title": "Покакать",
-  "user_id": 2
+  "title": "Пописать",
+  "user_id": 3
 }
 
 
@@ -57,14 +57,31 @@ DELETE http://localhost:3000/users/1
 
 
 ### Получить задачу по id
-GET http://localhost:3000/todos/4
+GET http://localhost:3000/todos/3
 
 ### Изменить задачу (только done)
-PATCH http://localhost:3000/todos/2
+PATCH http://localhost:3000/todos/3
 Content-Type: application/json
 
 {
   "done": true
+}
+
+### Изменить задачу с user_id
+PATCH http://localhost:3000/todos/3
+Content-Type: application/json
+
+{
+  "done": true,
+  "user_id": 3
+}
+
+### Изменить задачу
+PATCH http://localhost:3000/todos/3
+Content-Type: application/json
+
+{
+  "title": "Пописать"
 }
 
 ### Изменить задачу (только title — done не должен сброситься)
@@ -109,7 +126,11 @@ Content-Type: application/json
 GET http://localhost:3000/users
 
 ### Получить пользователя по id
-GET http://localhost:3000/users/4
+GET http://localhost:3000/users/3
+
+### Получить задачи пользователя по id пользователя
+GET http://localhost:3000/users/3/todos
+
 
 ### Добавить пользователя
 POST http://localhost:3000/users
@@ -147,7 +168,7 @@ Content-Type: application/json
 }
 
 ### Удалить пользователя
-DELETE http://localhost:3000/users/999
+DELETE http://localhost:3000/users/3
 
 ### Обновить имя пользователя
 PATCH http://localhost:3000/users/5

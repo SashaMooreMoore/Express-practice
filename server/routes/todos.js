@@ -23,7 +23,7 @@ function validateTodo(body, {partial = false} = {}){
     }
 
     if(body.done !== undefined && typeof body.done !== 'boolean'){
-        errors.push('done должен быть boolean');
+        errors.push('done должен быть boolean');rou
     }
     if(!partial && body.user_id !== undefined && typeof body.user_id !== 'number'){
         errors.push('user_id должен быть числом');
