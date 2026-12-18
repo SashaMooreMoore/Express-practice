@@ -22,7 +22,13 @@ function onAdd(title){
 onMounted(() => {
   store.loadTodos();
 });
-
-
-
 </script>
+
+
+<style scoped>
+
+.template{
+  background-color: bisque;
+}
+
+</style>
