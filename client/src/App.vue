@@ -1,84 +1,28 @@
 <template>
   <h1>Todos</h1>
 
-  <p v-if="error">Ошибка: {{ error }}</p>
+  <p v-if="store.error">Ошибка: {{ store.error }}</p>
 
-  <TodoForm @add="addTodo" />
-  <TodoList :todos="todos" @toggle="toggleTodo" @delete="deleteTodo" />
+  <TodoForm @add="onAdd" />
+  <TodoList :todos="store.todos" @toggle="store.toggleTodo" @delete="store.deleteTodo" />
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { onMounted } from 'vue';
 import TodoForm from './components/TodoForm.vue';
 import TodoList from './components/TodoList.vue';
+import { useTodosStore } from './stores/todos.js';
 
-const todos = ref([]);
-const error = ref(null);
+const store = useTodosStore();
 
-async function loadTodos() {
-  try {
-    const res = await fetch('/todos');
-    if (!res.ok) throw new Error('Не удалось загрузить задачи');
-    todos.value = await res.json();
-  } catch (err) {
-    if(err.name === 'TypeError' && err.message === 'Failed to fetch'){
-      error.value = 'Не удалось связаться с сервером. Проверьте, запущен ли он'
-    } else {
-      error.value = err.message;
-    }
-  }
+function onAdd(title){
+  store.addTodo(title, 2);
 }
 
-async function addTodo(title) {
-  const res = await fetch('/todos', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title }),
-  });
+onMounted(() => {
+  store.loadTodos();
+});
 
-  if (!res.ok) {
-    const data = await res.json();
-    error.value = data.errors ? data.errors.join(', ') : data.error || 'Ошибка';
-    return;
-  }
 
-  const created = await res.json();
-  todos.value.push(created);
-  error.value = null;
-}
 
-async function toggleTodo(todo) {
-  const newDone = !todo.done;
-
-  const res = await fetch(`/todos/${todo.id}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ done: newDone }),
-  });
-
-  if (!res.ok) {
-    const data = await res.json();
-    error.value = data.errors ? data.errors.join(', ') : data.error || 'Ошибка';
-    return;
-  }
-
-  const updated = await res.json();
-  todo.done = updated.done;
-}
-
-async function deleteTodo(id) {
-  const res = await fetch(`/todos/${id}`, {
-    method: 'DELETE',
-  });
-
-  if (!res.ok) {
-    const data = await res.json();
-    error.value = data.errors ? data.errors.join(', ') : data.error || 'Ошибка';
-    return;
-  }
-
-  todos.value = todos.value.filter(t => t.id !== id);
-}
-
-onMounted(loadTodos);
 </script>

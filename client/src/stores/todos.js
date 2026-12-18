@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-export const useTodosStore = ('todos', () => {
+export const useTodosStore = defineStore('todos', () => {
     const todos = ref([]);
     const error = ref(null);
 
@@ -11,6 +11,7 @@ export const useTodosStore = ('todos', () => {
             if (!res.ok) throw new Error('Не удалось загрузить задачи');
             todos.value = await res.json();
         } catch (err) {
+            console.log('loadTodos: catch', err);
             if (err.name === 'TypeError' && err.message === 'Failed to fetch') {
                 error.value = 'Не удалось связаться с сервером. Проверьте, запущен ли он'
             } else {
